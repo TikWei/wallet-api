@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wallet API Console</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar" aria-label="Application navigation">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">W</div>
+                <div>
+                    <strong>Wallet API</strong>
+                    <span>Student fintech console</span>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" aria-label="Primary">
+                <button class="nav-button active" type="button" data-view="dashboard">Overview</button>
+                <button class="nav-button" type="button" data-view="money">Money</button>
+                <button class="nav-button" type="button" data-view="history">Ledger</button>
+            </nav>
+
+            <div class="session-panel">
+                <span class="status-dot" id="sessionDot"></span>
+                <div>
+                    <strong id="sessionName">Guest session</strong>
+                    <span id="sessionEmail">Sign in to connect</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <section class="auth-panel" id="authPanel">
+                <div class="auth-copy">
+                    <img src="/assets/wallet-card.png" alt="Wallet card preview" class="wallet-art">
+                    <div>
+                        <p class="eyebrow">Connected REST client</p>
+                        <h1>E-wallet operations console</h1>
+                        <p class="lead">Register or sign in, then test secured wallet calls against your Spring Boot API.</p>
+                    </div>
+                </div>
+
+                <div class="auth-card">
+                    <div class="segmented" role="tablist" aria-label="Authentication mode">
+                        <button class="segment active" type="button" data-auth-mode="login">Sign in</button>
+                        <button class="segment" type="button" data-auth-mode="register">Register</button>
+                    </div>
+
+                    <form id="authForm" class="form-stack">
+                        <label class="field" id="fullNameField">
+                            <span>Full name</span>
+                            <input name="fullName" type="text" autocomplete="name" placeholder="Jane Student">
+                        </label>
+                        <label class="field">
+                            <span>Email</span>
+                            <input name="email" type="email" autocomplete="email" placeholder="jane@example.com" required>
+                        </label>
+                        <label class="field">
+                            <span>Password</span>
+                            <input name="password" type="password" autocomplete="current-password" placeholder="Minimum 8 characters" required>
+                        </label>
+                        <button class="primary-action" type="submit" id="authSubmit">Sign in</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="app-panel hidden" id="appPanel">
+                <header class="topbar">
+                    <div>
+                        <p class="eyebrow">Live backend connection</p>
+                        <h1 id="viewTitle">Overview</h1>
+                    </div>
+                    <button class="secondary-action" type="button" id="logoutButton">Sign out</button>
+                </header>
+
+                <div class="alert hidden" id="alertBox" role="status"></div>
+
+                <section class="view active" id="dashboardView">
+                    <div class="balance-band">
+                        <div>
+                            <span>Available balance</span>
+                            <strong id="walletBalance">$0.00</strong>
+                            <small id="walletMeta">Wallet not loaded</small>
+                        </div>
+                        <button class="secondary-action" type="button" id="refreshButton">Refresh</button>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <article class="metric-card">
+                            <span>Currency</span>
+                            <strong id="walletCurrency">USD</strong>
+                        </article>
+                        <article class="metric-card">
+                            <span>Recent entries</span>
+                            <strong id="ledgerCount">0</strong>
+                        </article>
+                        <article class="metric-card">
+                            <span>API state</span>
+                            <strong id="apiState">Connected</strong>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="view" id="moneyView">
+                    <div class="action-grid">
+                        <form class="operation-card" id="depositForm">
+                            <h2>Deposit</h2>
+                            <label class="field">
+                                <span>Amount</span>
+                                <input name="amount" type="number" min="0.01" step="0.01" placeholder="100.00" required>
+                            </label>
+                            <button class="primary-action" type="submit">Deposit funds</button>
+                        </form>
+
+                        <form class="operation-card" id="withdrawForm">
+                            <h2>Withdraw</h2>
+                            <label class="field">
+                                <span>Amount</span>
+                                <input name="amount" type="number" min="0.01" step="0.01" placeholder="25.00" required>
+                            </label>
+                            <button class="primary-action" type="submit">Withdraw funds</button>
+                        </form>
+
+                        <form class="operation-card transfer-card" id="transferForm">
+                            <h2>Transfer</h2>
+                            <label class="field">
+                                <span>Recipient email</span>
+                                <input name="recipientEmail" type="email" placeholder="recipient@example.com" required>
+                            </label>
+                            <label class="field">
+                                <span>Amount</span>
+                                <input name="amount" type="number" min="0.01" step="0.01" placeholder="10.00" required>
+                            </label>
+                            <button class="primary-action" type="submit">Send transfer</button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="view" id="historyView">
+                    <div class="table-shell">
+                        <div class="table-header">
+                            <h2>Transaction ledger</h2>
+                            <button class="secondary-action" type="button" id="refreshLedgerButton">Reload</button>
+                        </div>
+                        <div class="empty-state" id="emptyLedger">No transactions yet.</div>
+                        <table id="ledgerTable" class="ledger-table hidden">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Balance after</th>
+                                    <th>Reference</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
